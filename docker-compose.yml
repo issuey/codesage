@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  # PostgreSQL数据库
+  postgres:
+    image: postgres:15-alpine
+    container_name: ai-code-db
+    environment:
+      POSTGRES_USER: aicode
+      POSTGRES_PASSWORD: aicode123
+      POSTGRES_DB: aicode_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - aicode-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aicode"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 后端服务
+  backend:
+    build:
+      context: ./app/backend
+      dockerfile: Dockerfile
+    container_name: ai-code-backend
+    environment:
+      DATABASE_URL: postgresql://aicode:aicode123@postgres:5432/aicode_db
+      ATOMS_API_KEY: ${ATOMS_API_KEY:-}
+      ATOMS_AUTH_SECRET: ${ATOMS_AUTH_SECRET:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - aicode-network
+    volumes:
+      - ./app/backend:/app
+    restart: unless-stopped
+
+  # 前端服务
+  frontend:
+    build:
+      context: ./app/frontend
+      dockerfile: Dockerfile
+    container_name: ai-code-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - aicode-network
+    environment:
+      VITE_API_URL: http://localhost:8000
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  aicode-network:
+    driver: bridge

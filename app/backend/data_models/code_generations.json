@@ -1,0 +1,42 @@
+{
+    "title": "code_generations",
+    "type": "object",
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "主键，自增"
+        },
+        "user_id": {
+            "type": "string",
+            "description": "用户ID"
+        },
+        "description": {
+            "type": "string",
+            "description": "应用描述"
+        },
+        "model": {
+            "type": "string",
+            "description": "使用的AI模型"
+        },
+        "generated_code": {
+            "type": "string",
+            "description": "生成的代码"
+        },
+        "language": {
+            "type": "string",
+            "description": "代码语言，默认html"
+        },
+        "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "创建时间"
+        }
+    },
+    "required": [
+        "id",
+        "user_id",
+        "description",
+        "model",
+        "generated_code"
+    ]
+}
